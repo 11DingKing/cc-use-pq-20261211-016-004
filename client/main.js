@@ -61,14 +61,14 @@ async function open(id,kind) {
 
 async function external(kind) {
   const signal=fresh();
+  const loaders={
+    pantry:()=>import('./pantry.js').then(module=>module.pantry),
+    records:()=>import('./records.js').then(module=>module.records),
+    joint:()=>import('./joint.js').then(module=>module.joint),
+  };
   try {
-    if(kind==='pantry') {
-      const {pantry}=await import('./pantry.js');
-      if (!signal.aborted) await pantry(host,signal);
-    } else {
-      const {records}=await import('./records.js');
-      if (!signal.aborted) await records(host,signal);
-    }
+    const view=await loaders[kind]();
+    if (!signal.aborted) await view(host,signal,kind==='joint'?list:undefined);
   } catch(error) {
     if (!signal.aborted) host.textContent=error.message;
   }
@@ -110,4 +110,5 @@ async function settle() {
 
 document.getElementById('pantry').addEventListener('click',()=>external('pantry'));
 document.getElementById('records').addEventListener('click',()=>external('records'));
+document.getElementById('joint').addEventListener('click',()=>external('joint'));
 overview().catch(error=>inform(error.message,true));

@@ -15,6 +15,7 @@ const featurePhases = {
   preparation:'preparation', forecast:'forecast', teaching:'stages',
   explain:'explanation', handout:'materials', records:'record',
   history:'history', pantry:'pantry', 'stock-detail':'stock-detail',
+  joint:'joint',
 };
 
 function verifyTraffic(variant, requests, buckets) {
@@ -26,6 +27,7 @@ function verifyTraffic(variant, requests, buckets) {
   for (const [path, phase] of [
     ['/api/group/morning/preview','preparation'],
     ['/api/forecast/morning','forecast'],
+    ['/api/sessions','joint'],
     ['/api/group/morning/stages','stages'],
     ['/api/group/morning/lesson/mix','explanation'],
     ['/api/group/morning/materials','materials'],
@@ -92,6 +94,13 @@ try {
   const split = await visit('split');
   assert.deepEqual(split.outcome, single.outcome);
   assert.ok(split.buckets.entry.script.wire < single.buckets.entry.script.wire * .7);
+  const entryWire = Object.values(split.buckets.entry).reduce((sum, cell) => sum + cell.wire, 0);
+  assert.ok(entryWire <= 12500, '拆包冷启动总传输 ' + entryWire + ' 字节');
+  assert.ok(split.buckets.entry.script.wire <= 7800, '拆包首屏脚本 ' + split.buckets.entry.script.wire + ' 字节');
+  const jointScript = split.buckets.joint?.script?.wire ?? 0;
+  const jointApi = split.buckets.joint?.api?.wire ?? 0;
+  assert.ok(jointScript <= 6500, '联堂窗口新增脚本 ' + jointScript + ' 字节');
+  assert.ok(jointScript + jointApi <= 11500, '联堂窗口脚本与接口共 ' + (jointScript + jointApi) + ' 字节');
   const output = {chromium:browser.version(), standard, single, split};
   const where = resolve(process.env.PREP_REPORT ?? 'dist/report');
   await mkdir(where, {recursive:true});

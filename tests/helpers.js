@@ -8,12 +8,14 @@ export function fixture(t,path=':memory:') {
   return model;
 }
 
+let operatorSerial=0;
 export function operator(model,id='morning') {
   let key=0;
+  const prefix='operator-'+id+'-'+(++operatorSerial)+'-';
   return {
     action(kind, fields={}, group=id) {
       const revision=model.group(group).revision;
-      return model.submit(group,kind,'operator-'+id+'-'+(++key),{revision,...fields});
+      return model.submit(group,kind,prefix+(++key),{revision,...fields});
     },
     plan(count,menu='folds',group=id) {
       return this.action('plan',{label:'演示 '+group,count,menu},group);

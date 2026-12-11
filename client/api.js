@@ -14,9 +14,13 @@ export async function query(path,options) {
   return data;
 }
 
-export function act(group,operation,key,body) {
-  return query('group/'+group+'/'+operation,{
+export function post(path,key,body) {
+  return query(path,{
     method:'POST',headers:{'content-type':'application/json','x-operation':key},
     body:JSON.stringify(body),
   });
+}
+
+export function act(group,operation,key,body) {
+  return post('group/'+group+'/'+operation,key,body);
 }

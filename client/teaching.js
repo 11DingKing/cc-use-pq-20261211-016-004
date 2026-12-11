@@ -5,10 +5,11 @@ import {actions,button,el,h,p,panel} from './ui.js';
 function why(step) {
   if (step.done) return '已完成';
   if (step.allowed) return '可以开始';
-  if (step.waitingFor.length && step.missing.length) return '待前置环节和领取食材';
-  if (step.waitingFor.length) return '待前置环节';
-  if (step.missing.length) return '待领取食材';
-  return '小组尚未锁定备料';
+  const reasons=[];
+  if (step.waitingFor.length) reasons.push('待前置环节');
+  if (step.missing.length) reasons.push('待领取食材');
+  if (step.shared) reasons.push('待讲台共用示范');
+  return reasons.length?reasons.join('、'):'小组尚未锁定备料';
 }
 
 export async function teaching(host,id,events) {

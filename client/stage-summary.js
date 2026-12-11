@@ -32,5 +32,6 @@ export function blockers(summary,id) {
   for (const title of blocked.prerequisite) {
     detail.push(el('li',{},'先完成 '+title));
   }
+  if (blocked.shared) detail.push(el('li',{},'等待讲台共用示范完成'));
   return detail.length ? [el('ul',{class:'checklist'},...detail)] : [];
 }

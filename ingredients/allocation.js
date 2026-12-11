@@ -5,10 +5,11 @@ function committed(work) {
   return ['reserved','teaching','finished'].includes(work.state);
 }
 
-export function inventory(works, excluded = null) {
+// Sessions (joint classrooms) always commit their shared teacher demonstration lots.
+export function inventory(works, excluded = null, sessions = []) {
   const totals = new Map(stock.map(batch => [batch.id,{...batch,held:0,issued:0}]));
-  for (const work of works) {
-    if (!committed(work)) continue;
+  const holders = [...works.filter(committed),...sessions];
+  for (const work of holders) {
     for (const entry of work.allocation) {
       const lot = totals.get(entry.lot);
       demand(lot?.food === entry.food,'invalid_stock','库存批次不一致',500);
@@ -41,8 +42,8 @@ export function allocate(plan, available) {
   return {allocation,shortages,ready:shortages.length === 0};
 }
 
-export function reserve(plan, works, id) {
-  const result = allocate(plan,inventory(works,id));
+export function reserve(plan, works, id, sessions = []) {
+  const result = allocate(plan,inventory(works,id,sessions));
   demand(result.ready,'shortage','库存不足，原工作版保持有效',409,{shortages:result.shortages});
   return result.allocation;
 }
